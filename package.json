@@ -6,6 +6,8 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "seed": "dotenv -e .env.local -- tsx prisma/seed.ts",
+    "check:integrations": "dotenv -e .env.local -- tsx scripts/check-integrations.ts",
+    "test": "vitest run",
     "postinstall": "prisma generate",
     "migrate": "dotenv -e .env.local -- prisma migrate dev",
     "migrate:deploy": "dotenv -e .env.local -- prisma migrate deploy"
@@ -33,6 +35,7 @@
     "tsx": "^4.19.0",
     "typescript": "^5",
     "@types/react-dom": "^18",
-    "dotenv-cli": "^7.4.2"
+    "dotenv-cli": "^7.4.2",
+    "vitest": "^3.2.4"
   }
 }

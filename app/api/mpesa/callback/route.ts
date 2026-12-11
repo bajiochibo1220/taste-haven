@@ -11,9 +11,10 @@ export async function POST(req: Request) {
     const order = await prisma.order.findUnique({ where: { checkoutRequestId: cb.CheckoutRequestID } });
     if (!order || order.status !== "PENDING") return ack;
 
-    if (cb.ResultCode === 0) {
+    if (Number(cb.ResultCode) === 0) {
       const paid = cb.CallbackMetadata?.Item?.find((i: any) => i.Name === "Amount")?.Value;
-      const ok = typeof paid === "number" && paid >= Math.ceil(order.totalAmount);
+      const paidAmount = typeof paid === "number" ? paid : Number(paid);
+      const ok = Number.isFinite(paidAmount) && paidAmount === Math.ceil(order.totalAmount);
       await prisma.order.update({ where: { id: order.id }, data: { status: ok ? "PAID" : "FAILED" } });
     } else {
       await prisma.order.update({ where: { id: order.id }, data: { status: "FAILED" } });

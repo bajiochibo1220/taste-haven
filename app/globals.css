@@ -30,12 +30,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
 ::selection { color: var(--ink); background: var(--orange-light); }
 
 .storefront { min-height: 100vh; overflow-x: clip; padding-bottom: 68px; background: var(--ink); }
-.announcement { display: flex; min-height: 31px; align-items: center; justify-content: center; padding: 6px 110px 6px 16px; background: var(--orange); color: white; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-align: center; text-transform: uppercase; }
-.store-header { position: sticky; z-index: 20; top: 0; display: flex; min-height: 78px; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line); padding: 8px clamp(18px, 5vw, 76px); background: rgba(29,20,15,.97); backdrop-filter: blur(12px); }
+.announcement { display: flex; min-height: 31px; align-items: center; justify-content: center; padding: 6px 16px; background: var(--orange); color: white; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-align: center; text-transform: uppercase; }
+.store-header { position: sticky; z-index: 20; top: 0; display: flex; min-height: 78px; align-items: center; justify-content: space-between; gap: clamp(10px,2vw,24px); border-bottom: 1px solid var(--line); padding: 8px clamp(18px, 5vw, 76px); background: rgba(29,20,15,.97); backdrop-filter: blur(12px); }
 .store-logo { display: block; width: 164px; height: auto; }
 .store-nav { display: flex; align-items: center; gap: clamp(16px, 3vw, 42px); }
 .store-nav a { color: #dbc9b8; font-size: 14px; font-weight: 650; text-decoration: none; transition: color 160ms ease; }
 .store-nav a:hover { color: var(--orange-light); }
+.header-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
 .bag-button, .button-primary, .button-outline, .add-button, .quantity-button, .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; cursor: pointer; }
 .bag-button { min-height: 43px; padding: 0 14px; border: 1px solid rgba(255,255,255,.25); border-radius: 2px; background: transparent; color: var(--cream); font-size: 14px; font-weight: 700; }
 .bag-count { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--orange); color: white; font-size: 11px; }
@@ -133,21 +134,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .persistent-footer nav { display: flex; flex-wrap: wrap; gap: 17px; }
 .persistent-footer nav a { color: #e4b58a; text-decoration: none; }
 .persistent-footer nav a:hover { color: white; text-decoration: underline; }
-
 .theme-selector {
-	position: fixed;
-	z-index: 46;
-	right: 18px;
-	top: 4px;
 	display: grid;
 	grid-template-columns: repeat(2,40px);
-	height: 42px;
+	height: 40px;
 	overflow: hidden;
 	border: 1px solid rgba(255,255,255,.22);
 	border-radius: 999px;
 	background: rgba(29,20,15,.96);
-	box-shadow: 0 8px 26px rgba(0,0,0,.28);
-	backdrop-filter: blur(12px);
 }
 .theme-selector button,
 .back-to-top {
@@ -169,7 +163,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 	position: fixed;
 	z-index: 46;
 	right: 18px;
-	bottom: 128px;
+	bottom: 76px;
 	width: 42px;
 	height: 42px;
 	border: 1px solid rgba(255,255,255,.22);
@@ -185,30 +179,22 @@ button, a { -webkit-tap-highlight-color: transparent; }
 :root[data-theme="light"] .theme-selector {
 	border-color: rgba(67,46,32,.16);
 	background: rgba(255,250,243,.96);
-	box-shadow: 0 8px 26px rgba(67,46,32,.16);
 }
 :root[data-theme="light"] .theme-selector button { color: #654b3b; }
 :root[data-theme="light"] .theme-selector button.active { color: white; }
 
-.whatsapp-floating {
-	position: fixed;
-	z-index: 43;
-	right: 18px;
-	bottom: 76px;
-	display: inline-flex;
-	min-height: 42px;
-	align-items: center;
-	gap: 8px;
-	border-radius: 999px;
-	padding: 0 14px;
+.persistent-footer .footer-whatsapp {
+	display: inline-grid;
+	width: 34px;
+	height: 34px;
+	flex: 0 0 auto;
+	place-items: center;
+	border-radius: 50%;
 	background: #25d366;
 	color: white;
-	box-shadow: 0 8px 26px rgba(0,0,0,.28);
-	font-size: 12px;
-	font-weight: 800;
-	text-decoration: none;
 }
-.whatsapp-floating:hover { background: #1dbd5a; }
+.persistent-footer .footer-whatsapp:hover { background: #1dbd5a; color: white; }
+.persistent-footer .footer-whatsapp svg { color: currentColor; }
 .legal-page { min-height: calc(100vh - 73px); }
 .legal-content { max-width: 840px; margin: 0 auto; padding: clamp(42px,8vw,90px) clamp(20px,7vw,72px); }
 .legal-content h1 { margin: 0 0 12px; color: var(--cream); font-family: var(--font-serif),Georgia,serif; font-size: clamp(38px,6vw,58px); font-weight: 500; }
@@ -405,11 +391,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
 	.persistent-footer svg { width: 13px; height: 13px; }
 	.persistent-footer nav { width: auto; grid-column: 1/-1; gap: 15px; padding: 0; font-size: 10px; }
 	.legal-content { padding: 42px 19px 55px; }
-	.announcement { padding-right: 110px; }
-	.theme-selector { top: calc(4px + env(safe-area-inset-top)); right: 12px; grid-template-columns: repeat(2,38px); height: 40px; }
-	.theme-selector button { width: 38px; height: 38px; }
-	.back-to-top { right: 12px; bottom: calc(150px + env(safe-area-inset-bottom)); width: 40px; height: 40px; }
-	.whatsapp-floating { right: 12px; bottom: calc(98px + env(safe-area-inset-bottom)); }
+	.header-actions { gap: 5px; }
+	.theme-selector { grid-template-columns: repeat(2,32px); height: 36px; }
+	.theme-selector button { width: 32px; height: 34px; }
+	.bag-button { gap: 6px; padding-inline: 8px; font-size: 12px; }
+	.persistent-footer nav { align-items: center; justify-content: space-between; }
+	.persistent-footer .footer-whatsapp { width: 32px; height: 32px; }
+	.back-to-top { right: 12px; bottom: calc(100px + env(safe-area-inset-bottom)); width: 40px; height: 40px; }
 	.chat-toggle { right: 12px; bottom: calc(195px + env(safe-area-inset-bottom)); min-height: 39px; }
 	.chat-panel { right: 10px; bottom: calc(247px + env(safe-area-inset-bottom)); width: calc(100vw - 20px); max-height: min(72vh,620px); }
 	.cart-heading { padding: 17px; }

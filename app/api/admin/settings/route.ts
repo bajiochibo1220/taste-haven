@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { normalizeWhatsAppPhone } from "@/lib/whatsapp";
 
 const textLimits: Record<string, number> = {
   heroEyebrow: 120,
@@ -74,8 +75,12 @@ export async function PATCH(req: Request) {
     if (url === undefined) return NextResponse.json({ error: `${field} must be a valid HTTPS link.` }, { status: 400 });
     data[field] = url;
   }
-  if ("whatsapp" in data && !/^\+?\d{10,15}$/.test(data.whatsapp ?? "")) {
-    return NextResponse.json({ error: "WhatsApp number must include 10 to 15 digits, with no spaces." }, { status: 400 });
+  if ("whatsapp" in data) {
+    const whatsapp = normalizeWhatsAppPhone(data.whatsapp ?? "");
+    if (!whatsapp) {
+      return NextResponse.json({ error: "WhatsApp number must include 10 to 15 digits." }, { status: 400 });
+    }
+    data.whatsapp = whatsapp;
   }
   if (Object.keys(data).length === 0) return NextResponse.json({ error: "No settings to save." }, { status: 400 });
 
