@@ -33,7 +33,7 @@ export default function FixedPageActions() {
   }
 
   return (
-    <div className="fixed-page-actions" aria-label="Page display controls">
+    <>
       <div className="theme-selector" role="group" aria-label="Theme">
         <button
           type="button"
@@ -67,6 +67,6 @@ export default function FixedPageActions() {
           <ArrowUp size={18} />
         </button>
       )}
-    </div>
+    </>
   );
 }
