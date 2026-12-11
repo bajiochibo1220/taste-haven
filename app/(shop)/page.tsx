@@ -9,5 +9,6 @@ export default async function Home() {
     orderBy: { createdAt: "asc" },
     select: { id: true, name: true, description: true, price: true, imageUrl: true, category: true },
   });
-  return <Storefront products={products as StoreProduct[]} />;
+  const mpesaMode = process.env.MPESA_ENVIRONMENT?.trim().toLowerCase() === "production" ? "production" : "sandbox";
+  return <Storefront products={products as StoreProduct[]} mpesaMode={mpesaMode} />;
 }

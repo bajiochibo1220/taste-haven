@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, BadgeCheck, Check, ChefHat, Mail, MapPin, Minus, Phone, Plus, ShieldCheck, ShoppingBag, Truck, UtensilsCrossed, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, ChefHat, Minus, Plus, ShieldCheck, ShoppingBag, Truck, UtensilsCrossed, X } from "lucide-react";
+import StoreHeader from "@/components/StoreHeader";
 
 export type StoreProduct = {
   id: string;
@@ -16,7 +18,7 @@ export type StoreProduct = {
 type CheckoutState = "idle" | "submitting" | "awaiting" | "paid" | "failed" | "timeout";
 const kes = (value: number) => `KES ${value.toLocaleString("en-KE")}`;
 
-export default function Storefront({ products }: { products: StoreProduct[] }) {
+export default function Storefront({ products, mpesaMode }: { products: StoreProduct[]; mpesaMode: "sandbox" | "production" }) {
   const categories = ["All", ...Array.from(new Set(products.map((product) => product.category)))];
   const [category, setCategory] = useState("All");
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -24,6 +26,7 @@ export default function Storefront({ products }: { products: StoreProduct[] }) {
   const [customerName, setCustomerName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [location, setLocation] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [checkoutState, setCheckoutState] = useState<CheckoutState>("idle");
   const [checkoutError, setCheckoutError] = useState("");
   const [orderId, setOrderId] = useState("");
@@ -45,6 +48,7 @@ export default function Storefront({ products }: { products: StoreProduct[] }) {
           if (data.status === "PAID") {
             setCheckoutState("paid");
             setCart({});
+            setTermsAccepted(false);
             window.clearInterval(timer);
             return;
           }
@@ -96,6 +100,7 @@ export default function Storefront({ products }: { products: StoreProduct[] }) {
           customerName,
           phoneNumber: normalizedPhone,
           location,
+          termsAccepted,
           items: cartItems.map((product) => ({ productId: product.id, quantity: cart[product.id] })),
         }),
       });
@@ -118,11 +123,7 @@ export default function Storefront({ products }: { products: StoreProduct[] }) {
   return (
     <main className="storefront">
       <div className="announcement">Nairobi-made · Freshly prepared · Ready to share</div>
-      <header className="store-header">
-        <a href="#home" aria-label="Taste Haven home"><Image className="store-logo" src="/logo.png" alt="Taste Haven Bites & Food" width={650} height={185} priority /></a>
-        <nav className="store-nav" aria-label="Main navigation"><a href="#menu">The menu</a><a href="#catering">Catering</a><a href="#story">Our promise</a><a href="#contact">Contact</a></nav>
-        <button className="bag-button" onClick={() => setCartOpen(true)} aria-label={`Open basket with ${itemCount} items`}><ShoppingBag size={17} /><span>Basket</span><span className="bag-count">{itemCount}</span></button>
-      </header>
+      <StoreHeader itemCount={itemCount} onOpenBasket={() => setCartOpen(true)} />
 
       <section className="hero" id="home">
         <div className="hero-copy">
@@ -141,7 +142,7 @@ export default function Storefront({ products }: { products: StoreProduct[] }) {
         <div className="category-tabs" role="group" aria-label="Filter menu by category">{categories.map((item) => <button key={item} className="category-tab" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
         <div className="product-grid">
           {visibleProducts.length === 0 && <p className="empty-products">There are no available items in this category just yet. Please check back soon.</p>}
-          {visibleProducts.map((product) => <article key={product.id} className="product-card"><div className="product-image-wrap"><Image className="product-image" src={product.imageUrl} alt={product.name} fill sizes="(max-width:640px) 48vw, (max-width:900px) 30vw, 22vw" /><span className="product-category">{product.category}</span></div><div className="product-info"><h3 className="product-title">{product.name}</h3><p className="product-description">{product.description || "Freshly prepared with care, ready to enjoy."}</p><div className="product-bottom"><span className="product-price">{kes(product.price)}</span><button className="add-button" onClick={() => changeQuantity(product.id, 1)} aria-label={`Add ${product.name} to basket`} title="Add to basket"><Plus size={18} /></button></div></div></article>)}
+          {visibleProducts.map((product) => <article key={product.id} className="product-card"><div className="product-image-wrap"><Image className="product-image" src={product.imageUrl} alt={product.name} fill sizes="(max-width:640px) 48vw, (max-width:900px) 30vw, 22vw" /><span className="product-category">{product.category}</span></div><div className="product-info"><h3 className="product-title">{product.name}</h3><p className="product-description">{product.description || "Freshly prepared with care, ready to enjoy."}</p><div className="product-bottom"><span className="product-price">{kes(product.price)}</span><button className={`add-button ${cart[product.id] ? "is-in-cart" : ""}`} onClick={() => changeQuantity(product.id, 1)} aria-label={`Add ${product.name} to cart`} title="Add to cart"><span>{cart[product.id] ? `Added · ${cart[product.id]}` : "Add to cart"}</span><Plus size={16} /></button></div></div></article>)}
         </div>
       </section>
 
@@ -150,10 +151,8 @@ export default function Storefront({ products }: { products: StoreProduct[] }) {
         <div className="brand-card-image"><Image src="/images/brand/card-menu.jpg" alt="Taste Haven catering menu featuring samosas, meat, rice, chapatis and doughnuts" fill sizes="(max-width:640px) 100vw, 48vw" /></div>
       </section>
 
-      <section className="content-section catering-section" id="catering"><div className="catering-copy"><p className="eyebrow">For the moments that matter</p><h2>Gather well.<br />We’ll bring the good food.</h2><p>Weddings, anniversaries, luncheons, birthdays, social events and meetings: tell us what you’re planning and we’ll help make the table feel welcoming.</p><a className="button-primary" href="https://wa.me/254708463334?text=Hello%20Taste%20Haven%2C%20I%27d%20like%20to%20ask%20about%20catering." target="_blank" rel="noreferrer">Ask about catering <ArrowRight size={16} /></a></div><div className="catering-photo"><Image src="/images/brand/card-contact.jpg" alt="Taste Haven catering contact card with a prepared buffet" fill sizes="(max-width:640px) 100vw, 40vw" /></div></section>
+      <section className="content-section catering-section" id="catering"><div className="catering-copy"><p className="eyebrow">For the moments that matter</p><h2>Gather well.<br />We’ll bring the good food.</h2><p>Weddings, anniversaries, luncheons, birthdays, social events and meetings: tell us what you’re planning and we’ll help make the table feel welcoming.</p><button className="button-primary" type="button" onClick={() => window.dispatchEvent(new CustomEvent("tastehaven:open-inquiry", { detail: { message: "Hello Taste Haven, I’d like to ask about catering for an event." } }))}>Ask about catering <ArrowRight size={16} /></button></div><div className="catering-photo"><Image src="/images/brand/card-contact.jpg" alt="Taste Haven catering contact card with a prepared buffet" fill sizes="(max-width:640px) 100vw, 40vw" /></div></section>
 
-      <section className="contact-strip" id="contact"><a href="tel:+254708463334"><Phone size={16} /> +254 708 463 334</a><a href="mailto:duncanmukidanyi@gmail.com"><Mail size={16} /> duncanmukidanyi@gmail.com</a><span><MapPin size={16} /> Nairobi, Kenya</span></section>
-      <footer className="site-footer"><span>© {new Date().getFullYear()} Taste Haven Bites & Food</span><a href="#home">Back to top ↑</a></footer>
 
       {cartOpen && <><button className="cart-backdrop" onClick={closeCart} aria-label="Close basket" /><aside className="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
         <div className="cart-heading"><h2 id="cart-title">Your basket <span>({itemCount})</span></h2><button className="icon-button" onClick={closeCart} aria-label="Close basket"><X size={19} /></button></div>
@@ -164,7 +163,7 @@ export default function Storefront({ products }: { products: StoreProduct[] }) {
           {checkoutState === "failed" && !checkoutError && <p className="checkout-message is-error">Payment was not completed. You can try again.</p>}
           {checkoutState === "timeout" && <p className="checkout-message">No confirmation received yet. Check your M-Pesa messages before retrying.</p>}
           {checkoutError && <p className="checkout-message is-error">{checkoutError}</p>}
-          {cartItems.length > 0 && checkoutState !== "paid" && <form className="checkout-form" onSubmit={submitCheckout}><label>Your name<input required minLength={2} maxLength={100} value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="Name for the order" autoComplete="name" /></label><label>M-Pesa phone<input required type="tel" value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} placeholder="07xx xxx xxx" autoComplete="tel" /></label><label>Delivery or pickup details<input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Area or pickup note (optional)" /></label><p className="payment-note"><ShieldCheck size={15} /> Secure M-Pesa prompt to your phone</p><button className="button-primary checkout-submit" type="submit" disabled={checkoutState === "submitting" || checkoutState === "awaiting"}>{checkoutState === "submitting" ? "Starting payment…" : `Pay ${kes(cartTotal)} with M-Pesa →`}</button></form>}
+          {cartItems.length > 0 && checkoutState !== "paid" && <form className="checkout-form" onSubmit={submitCheckout}><label>Your name<input required minLength={2} maxLength={100} value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="Name for the order" autoComplete="name" /></label><label>M-Pesa phone<input required type="tel" value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} placeholder="07xx xxx xxx" autoComplete="tel" /></label><label>Delivery or pickup details<input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Area or pickup note (optional)" /></label><label className="terms-consent"><input required type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} /><span>I agree to the <Link href="/terms" target="_blank" rel="noreferrer">Terms & Conditions</Link> and <Link href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</Link>.</span></label><p className={`payment-note ${mpesaMode === "sandbox" ? "is-sandbox" : ""}`}><ShieldCheck size={15} /> {mpesaMode === "production" ? "A live M-Pesa prompt will be sent to your phone. Never share your PIN." : "Sandbox mode: no real PIN prompt is sent. Configure live Daraja credentials for production payments."}</p><button className="button-primary checkout-submit" type="submit" disabled={checkoutState === "submitting" || checkoutState === "awaiting"}>{checkoutState === "submitting" ? "Starting payment…" : `Pay ${kes(cartTotal)} with M-Pesa →`}</button></form>}
         </div>
       </aside></>}
     </main>

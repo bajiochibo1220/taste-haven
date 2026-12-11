@@ -13,8 +13,10 @@ export async function POST(req: Request) {
   const location = String(body?.location ?? "").trim() || null;
   const items: { productId: string; quantity: number }[] = Array.isArray(body?.items) ? body.items : [];
 
+  if (body?.termsAccepted !== true)
+    return NextResponse.json({ error: "Please accept the Terms & Conditions and Privacy Policy to continue." }, { status: 400 });
   if (name.length < 2 || !/^254[17]\d{8}$/.test(phone) || items.length === 0 || items.length > 50)
-    return NextResponse.json({ error: "Invalid details. Phone must be 2547XXXXXXXX." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid details. Enter your name, a valid Kenyan mobile number, and at least one item." }, { status: 400 });
   if (items.some((i) => !Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 100))
     return NextResponse.json({ error: "Invalid quantity." }, { status: 400 });
 
@@ -39,15 +41,21 @@ export async function POST(req: Request) {
 
   try {
     const res = await stkPush({ phone, amount: total, reference: order.id });
-    if (res.ResponseCode !== "0") throw new Error("STK rejected");
+    if (String(res.ResponseCode) !== "0") throw new Error("STK rejected");
     await prisma.order.update({
       where: { id: order.id },
       data: { checkoutRequestId: res.CheckoutRequestID, merchantRequestId: res.MerchantRequestID },
     });
     return NextResponse.json({ orderId: order.id });
   } catch (e: any) {
+    const providerMessage = e?.response?.data?.errorMessage
+      ?? e?.response?.data?.ResponseDescription
+      ?? e?.response?.data?.CustomerMessage;
+    const safeMessage = typeof providerMessage === "string" && providerMessage.length <= 240
+      ? providerMessage
+      : "M-Pesa did not accept the request. Check the payment configuration and try again.";
     console.error("STK push failed:", e?.response?.data ?? e?.message);
     await prisma.order.update({ where: { id: order.id }, data: { status: "FAILED" } });
-    return NextResponse.json({ error: "Could not start M-Pesa payment." }, { status: 502 });
+    return NextResponse.json({ error: safeMessage }, { status: 502 });
   }
 }

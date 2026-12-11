@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { ClipboardList, LayoutDashboard, LogOut, Mail, Package } from "lucide-react";
+import { ArrowUpRight, ClipboardList, LayoutDashboard, LogOut, Mail, Package } from "lucide-react";
 
 const links = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -25,6 +25,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           const active = href === "/admin" ? pathname === href : pathname.startsWith(href);
           return <Link key={href} href={href} className={active ? "active" : ""}><Icon size={17} /><span>{label}</span></Link>;
         })}</nav>
+        <Link className="admin-storefront-link" href="/"><ArrowUpRight size={15} /> View storefront</Link>
         <button className="admin-signout" onClick={() => signOut({ callbackUrl: "/admin/login" })}><LogOut size={16} /> Sign out</button>
       </aside>
       <main className="admin-main">{children}</main>
