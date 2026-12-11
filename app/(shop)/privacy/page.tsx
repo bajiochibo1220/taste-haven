@@ -1,7 +1,10 @@
 import Link from "next/link";
 import StoreHeader from "@/components/StoreHeader";
 
-export const metadata = { title: "Privacy Policy | Taste Haven" };
+export const metadata = {
+  title: "Privacy Policy",
+  description: "Learn how Taste Haven collects, uses and protects customer information and payment-related data.",
+};
 
 export default function PrivacyPage() {
   return (

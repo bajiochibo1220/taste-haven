@@ -1,7 +1,10 @@
 import Link from "next/link";
 import StoreHeader from "@/components/StoreHeader";
 
-export const metadata = { title: "Terms & Conditions | Taste Haven" };
+export const metadata = {
+  title: "Terms & Conditions",
+  description: "Read Taste Haven ordering, payment, catering, collection and delivery terms.",
+};
 
 export default function TermsPage() {
   return (

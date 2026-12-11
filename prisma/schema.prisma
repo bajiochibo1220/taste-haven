@@ -52,13 +52,39 @@ model OrderItem {
 }
 
 model SiteSetting {
-  id        String  @id @default("singleton")
-  whatsapp  String  @default("254708463334")
-  email     String  @default("duncanmukidanyi@gmail.com")
-  address   String  @default("P.O. Box 00100, Nairobi")
-  instagram String?
-  facebook  String?
-  tiktok    String?
+  id                 String  @id @default("singleton")
+  whatsapp           String  @default("254708463334")
+  email              String  @default("duncanmukidanyi@gmail.com")
+  address            String  @default("P.O. Box 00100, Nairobi")
+  instagram          String?
+  facebook           String?
+  tiktok             String?
+  heroEyebrow        String  @default("Bites & food, made with care")
+  heroTitle          String  @default("Good food. Full hearts.")
+  heroDescription    String  @default("Welcome to Taste Haven, where fresh bakes and generous Kenyan flavours turn an everyday meal into a reason to gather.")
+  heroImageUrl       String  @default("/images/catering/samosa-platter.jpg")
+  aboutHeading       String  @default("Made with care. Remembered with joy.")
+  aboutDescription   String  @default("We believe good food does more than fill a plate. It welcomes guests, brings families together and makes every celebration feel personal. From the first batch to the final serving, we put care into every detail.")
+  aboutHighlights    String  @default("Freshly prepared in small batches\nGenerous portions for sharing\nMenu for sweet and savoury tastes\nNairobi service for real occasions")
+  aboutImageUrl      String  @default("/images/brand/card-menu.jpg")
+  cateringHeading    String  @default("Gather well. We’ll bring the good food.")
+  cateringDescription String @default("Weddings, anniversaries, luncheons, birthdays, social events and meetings: tell us what you’re planning and we’ll help make the table feel welcoming.")
+  cateringImageUrl   String  @default("/images/brand/card-contact.jpg")
+  whatsappMessage    String  @default("Hello Taste Haven, I’d like to ask about your menu.")
+  mapLocation        String  @default("Nairobi, Kenya")
+  galleryImages      GalleryImage[]
+}
+
+model GalleryImage {
+  id          String      @id @default(uuid())
+  imageUrl    String
+  altText     String
+  caption     String?
+  sortOrder   Int         @default(0)
+  isVisible   Boolean     @default(true)
+  siteSetting SiteSetting @relation(fields: [siteSettingId], references: [id], onDelete: Cascade)
+  siteSettingId String
+  createdAt   DateTime    @default(now())
 }
 
 model Inquiry {

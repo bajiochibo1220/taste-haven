@@ -1,13 +1,34 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Facebook, Instagram, Mail, MapPin, Music2, Phone } from "lucide-react";
 
-export default function StoreFooter() {
+type StoreFooterProps = {
+  whatsapp: string;
+  email: string;
+  mapLocation: string;
+  instagram: string | null;
+  facebook: string | null;
+  tiktok: string | null;
+};
+
+const digitsOnly = (value: string) => value.replace(/\D/g, "");
+const prettyPhone = (value: string) => {
+  const digits = digitsOnly(value);
+  if (digits.length === 12 && digits.startsWith("254")) return `+${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6, 9)} ${digits.slice(9)}`;
+  return value;
+};
+
+export default function StoreFooter({ whatsapp, email, mapLocation, instagram, facebook, tiktok }: StoreFooterProps) {
   return (
     <footer className="persistent-footer" id="contact">
-      <a href="tel:+254708463334"><Phone size={15} /><span>+254 708 463 334</span></a>
-      <a href="mailto:duncanmukidanyi@gmail.com"><Mail size={15} /><span>duncanmukidanyi@gmail.com</span></a>
-      <span className="footer-location"><MapPin size={15} /><span>Nairobi, Kenya</span></span>
+      <a href={`tel:+${digitsOnly(whatsapp)}`}><Phone size={15} /><span>{prettyPhone(whatsapp)}</span></a>
+      <a href={`mailto:${email}`}><Mail size={15} /><span>{email}</span></a>
+      <span className="footer-location"><MapPin size={15} /><span>{mapLocation}</span></span>
       <nav aria-label="Footer navigation"><Link href="/#home">Back to top ↑</Link><Link href="/terms">Terms & Conditions</Link><Link href="/privacy">Privacy Policy</Link></nav>
+      <div className="footer-socials" aria-label="Social media">
+        {instagram && <a href={instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={16} /></a>}
+        {facebook && <a href={facebook} target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook size={16} /></a>}
+        {tiktok && <a href={tiktok} target="_blank" rel="noreferrer" aria-label="TikTok"><Music2 size={16} /></a>}
+      </div>
     </footer>
   );
 }

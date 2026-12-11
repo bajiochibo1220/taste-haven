@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, BadgeCheck, Check, ChefHat, Minus, Plus, ShieldCheck, ShoppingBag, Trash2, Truck, UtensilsCrossed, X } from "lucide-react";
 import StoreHeader from "@/components/StoreHeader";
+import { DEFAULT_SITE_SETTINGS, type PublicSiteSettings } from "@/lib/site-settings";
 
 export type StoreProduct = {
   id: string;
@@ -18,10 +19,11 @@ export type StoreProduct = {
 type CheckoutState = "idle" | "submitting" | "awaiting" | "paid" | "failed" | "timeout";
 const kes = (value: number) => `KES ${value.toLocaleString("en-KE")}`;
 
-export default function Storefront({ products, mpesaMode }: { products: StoreProduct[]; mpesaMode: "sandbox" | "production" }) {
+export default function Storefront({ products, mpesaMode, settings = DEFAULT_SITE_SETTINGS, variant = "home" }: { products: StoreProduct[]; mpesaMode: "sandbox" | "production"; settings?: PublicSiteSettings; variant?: "home" | "menu" }) {
   const categories = ["All", ...Array.from(new Set(products.map((product) => product.category)))];
   const [category, setCategory] = useState("All");
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [cartRestored, setCartRestored] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -35,6 +37,29 @@ export default function Storefront({ products, mpesaMode }: { products: StorePro
   const cartItems = products.filter((product) => (cart[product.id] ?? 0) > 0);
   const itemCount = Object.values(cart).reduce((total, quantity) => total + quantity, 0);
   const cartTotal = cartItems.reduce((total, product) => total + product.price * cart[product.id], 0);
+  const titleBreak = settings.heroTitle.indexOf(". ");
+  const firstTitleLine = titleBreak >= 0 ? settings.heroTitle.slice(0, titleBreak + 1) : settings.heroTitle;
+  const secondTitleLine = titleBreak >= 0 ? settings.heroTitle.slice(titleBreak + 2) : "";
+  const aboutHighlights = settings.aboutHighlights.split("\n").map((item) => item.trim()).filter(Boolean);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(window.sessionStorage.getItem("tastehaven-cart") ?? "{}");
+      const availableIds = new Set(products.map((product) => product.id));
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+        const validEntries = Object.entries(saved).filter(([id, quantity]) => availableIds.has(id) && Number.isInteger(quantity) && Number(quantity) > 0);
+        setCart(Object.fromEntries(validEntries) as Record<string, number>);
+      }
+    } catch {
+      window.sessionStorage.removeItem("tastehaven-cart");
+    } finally {
+      setCartRestored(true);
+    }
+  }, [products]);
+
+  useEffect(() => {
+    if (cartRestored) window.sessionStorage.setItem("tastehaven-cart", JSON.stringify(cart));
+  }, [cart, cartRestored]);
 
   useEffect(() => {
     if (!orderId || checkoutState !== "awaiting") return;
@@ -135,17 +160,17 @@ export default function Storefront({ products, mpesaMode }: { products: StorePro
       <div className="announcement">Nairobi-made · Freshly prepared · Ready to share</div>
       <StoreHeader itemCount={itemCount} onOpenBasket={() => setCartOpen(true)} />
 
-      <section className="hero" id="home">
+      {variant === "menu" ? <section className="menu-page-intro"><p className="eyebrow">A little something for everyone</p><h1>Our menu</h1><p>Freshly prepared bakes and generous Kenyan favourites. Choose your favourites and add them to your basket.</p></section> : <section className="hero" id="home">
         <div className="hero-copy">
-          <p className="eyebrow">Bites & food, made with care</p>
-          <h1>Good food.<br /><em>Full hearts.</em></h1>
-          <p>Welcome to Taste Haven, where fresh bakes and generous Kenyan flavours turn an everyday meal into a reason to gather.</p>
+          <p className="eyebrow">{settings.heroEyebrow}</p>
+          <h1>{firstTitleLine}{secondTitleLine && <><br /><em>{secondTitleLine}</em></>}</h1>
+          <p>{settings.heroDescription}</p>
           <div className="hero-actions"><a className="button-primary" href="#menu">Explore the menu <ArrowRight size={16} /></a><a className="button-outline" href="#catering">Plan your event</a></div>
         </div>
-        <div className="hero-photo-wrap"><Image className="hero-photo" src="/images/catering/samosa-platter.jpg" alt="Freshly prepared samosas served for sharing" fill priority sizes="(max-width: 640px) 100vw, 50vw" /><div className="hero-photo-label"><strong>Made for sharing</strong><span>From our kitchen to your table</span></div></div>
-      </section>
+        <div className="hero-photo-wrap"><Image className="hero-photo" src={settings.heroImageUrl} alt={settings.heroEyebrow} fill priority sizes="(max-width: 640px) 100vw, 50vw" /><div className="hero-photo-label"><strong>Made for sharing</strong><span>From our kitchen to your table</span></div></div>
+      </section>}
 
-      <div className="service-ribbon"><div><ChefHat size={17} /> Fresh from the kitchen</div><div><UtensilsCrossed size={17} /> Bakes & Kenyan favourites</div><div><Truck size={17} /> Catering for every gathering</div><div><ShieldCheck size={17} /> Simple M-Pesa checkout</div></div>
+      {variant === "home" && <div className="service-ribbon"><div><ChefHat size={17} /> Fresh from the kitchen</div><div><UtensilsCrossed size={17} /> Bakes & Kenyan favourites</div><div><Truck size={17} /> Catering for every gathering</div><div><ShieldCheck size={17} /> Simple M-Pesa checkout</div></div>}
 
       <section className="content-section" id="menu">
         <div className="section-heading"><div><p className="eyebrow">A little something for everyone</p><h2>Find your new favourite.</h2></div><p>Small-batch bakes, joyful treats and food made to bring people together. Choose a bite and add it to your basket.</p></div>
@@ -156,12 +181,12 @@ export default function Storefront({ products, mpesaMode }: { products: StorePro
         </div>
       </section>
 
-      <section className="content-section story-section" id="story">
-        <div className="story-copy"><p className="eyebrow">The Taste Haven difference</p><h2>Made with care.<br />Remembered with joy.</h2><p>We believe good food does more than fill a plate. It welcomes guests, brings families together and makes every celebration feel personal. From the first batch to the final serving, we put care into every detail.</p><div className="story-points"><div className="story-point"><BadgeCheck size={19} /> Freshly prepared in small batches</div><div className="story-point"><BadgeCheck size={19} /> Generous portions for sharing</div><div className="story-point"><BadgeCheck size={19} /> Menu for sweet and savoury tastes</div><div className="story-point"><BadgeCheck size={19} /> Nairobi service for real occasions</div></div></div>
-        <div className="brand-card-image"><Image src="/images/brand/card-menu.jpg" alt="Taste Haven catering menu featuring samosas, meat, rice, chapatis and doughnuts" fill sizes="(max-width:640px) 100vw, 48vw" /></div>
-      </section>
+      {variant === "home" && <section className="content-section story-section" id="story">
+        <div className="story-copy"><p className="eyebrow">The Taste Haven difference</p><h2>{settings.aboutHeading}</h2><p>{settings.aboutDescription}</p><div className="story-points">{aboutHighlights.map((item) => <div className="story-point" key={item}><BadgeCheck size={19} /> {item}</div>)}</div></div>
+        <div className="brand-card-image"><Image src={settings.aboutImageUrl} alt="Taste Haven food and catering" fill sizes="(max-width:640px) 100vw, 48vw" /></div>
+      </section>}
 
-      <section className="content-section catering-section" id="catering"><div className="catering-copy"><p className="eyebrow">For the moments that matter</p><h2>Gather well.<br />We’ll bring the good food.</h2><p>Weddings, anniversaries, luncheons, birthdays, social events and meetings: tell us what you’re planning and we’ll help make the table feel welcoming.</p><button className="button-primary" type="button" onClick={() => window.dispatchEvent(new CustomEvent("tastehaven:open-inquiry", { detail: { message: "Hello Taste Haven, I’d like to ask about catering for an event." } }))}>Ask about catering <ArrowRight size={16} /></button></div><div className="catering-photo"><Image src="/images/brand/card-contact.jpg" alt="Taste Haven catering contact card with a prepared buffet" fill sizes="(max-width:640px) 100vw, 40vw" /></div></section>
+      {variant === "home" && <section className="content-section catering-section" id="catering"><div className="catering-copy"><p className="eyebrow">For the moments that matter</p><h2>{settings.cateringHeading}</h2><p>{settings.cateringDescription}</p><button className="button-primary" type="button" onClick={() => window.dispatchEvent(new CustomEvent("tastehaven:open-inquiry", { detail: { message: "Hello Taste Haven, I’d like to ask about catering for an event." } }))}>Ask about catering <ArrowRight size={16} /></button></div><div className="catering-photo"><Image src={settings.cateringImageUrl} alt="Taste Haven catering service" fill sizes="(max-width:640px) 100vw, 40vw" /></div></section>}
 
 
       {cartOpen && <><button className="cart-backdrop" onClick={closeCart} aria-label="Close basket" /><aside className="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">

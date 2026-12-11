@@ -104,6 +104,17 @@ const products = [
   }
 ];
 
+const galleryImages = [
+  { imageUrl: "/images/brand/card-menu.jpg", altText: "Taste Haven catering menu card", caption: "A table for every gathering" },
+  { imageUrl: "/images/brand/card-contact.jpg", altText: "Taste Haven catering contact card with a buffet", caption: "Catering across Nairobi" },
+  { imageUrl: "/images/catering/samosa-platter.jpg", altText: "Freshly prepared samosas served on a platter", caption: "Samosas made for sharing" },
+  { imageUrl: "/images/catering/chicken-skewers.jpg", altText: "Grilled chicken and pepper skewers", caption: "Fresh from the grill" },
+  { imageUrl: "/images/catering/fresh-juice.jpg", altText: "Fresh fruit juice", caption: "A refreshing favourite" },
+  { imageUrl: "/images/catering/chapati-wrap.jpg", altText: "Chapati wrap and sausage", caption: "A hearty Kenyan bite" },
+  { imageUrl: "/images/products/assorted-donuts.jpg", altText: "Assorted decorated doughnuts", caption: "Something sweet to celebrate" },
+  { imageUrl: "/images/products/tiramisu-cake.jpg", altText: "Layered tiramisu cake", caption: "Made to mark the moment" },
+];
+
 async function main() {
   const email = process.env.ADMIN_EMAIL ?? "admin@tastehaven.com";
   const password = process.env.ADMIN_PASSWORD ?? "change-me-now";
@@ -112,7 +123,10 @@ async function main() {
     create: { email, password: await bcrypt.hash(password, 12) },
   });
   await prisma.siteSetting.upsert({ where: { id: "singleton" }, update: {}, create: {} });
+  if ((await prisma.galleryImage.count()) === 0) {
+    await prisma.galleryImage.createMany({ data: galleryImages.map((image, sortOrder) => ({ ...image, sortOrder, siteSettingId: "singleton" })) });
+  }
   if ((await prisma.product.count()) === 0) await prisma.product.createMany({ data: products });
-  console.log("Seeded admin:", email, "and", products.length, "products");
+  console.log("Seeded admin:", email, ",", products.length, "products, and", galleryImages.length, "gallery images");
 }
 main().finally(() => prisma.$disconnect());

@@ -1,0 +1,1 @@
+-- Terms acceptance is validated in the checkout API and client; no database column is required.
