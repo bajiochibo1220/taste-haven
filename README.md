@@ -2,7 +2,7 @@
 
 1. `npm install`
 2. Create `.env.local` locally with your Neon, NextAuth, Cloudinary, and M-Pesa settings. Keep it out of Git; Next.js reads `.env.local` automatically. Environment files are intentionally not stored in this repository.
-3. Run `npm run migrate -- --name init` (uses `DIRECT_URL`), then `npm run seed`.
+3. Run `npm run migrate:deploy` to apply the checked-in Prisma migration through `DIRECT_URL`, then run `npm run seed` once to add the initial admin and products.
 4. `npm run dev`. Admin login: tap the small dot at the top-right of the storefront (or go to /admin/login).
 
 ## Deploy on Vercel
