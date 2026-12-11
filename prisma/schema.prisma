@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Admin {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id          String      @id @default(uuid())
+  name        String
+  description String?
+  price       Float
+  imageUrl    String
+  category    String
+  isAvailable Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id                String      @id @default(uuid())
+  customerName      String
+  phoneNumber       String
+  location          String?
+  totalAmount       Float
+  status            String      @default("PENDING")
+  checkoutRequestId String?     @unique
+  merchantRequestId String?
+  createdAt         DateTime    @default(now())
+  orderItems        OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Float
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model SiteSetting {
+  id        String  @id @default("singleton")
+  whatsapp  String  @default("254708463334")
+  email     String  @default("duncanmukidanyi@gmail.com")
+  address   String  @default("P.O. Box 00100, Nairobi")
+  instagram String?
+  facebook  String?
+  tiktok    String?
+}
+
+model Inquiry {
+  id            String   @id @default(uuid())
+  phoneNumber   String   // normalised 2547XXXXXXXX
+  message       String
+  contactMethod String   // WHATSAPP, CALL, SMS
+  status        String   @default("NEW") // NEW, HANDLED
+  createdAt     DateTime @default(now())
+}

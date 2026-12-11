@@ -1,0 +1,38 @@
+{
+  "name": "taste-haven",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "seed": "dotenv -e .env.local -- tsx prisma/seed.ts",
+    "postinstall": "prisma generate",
+    "migrate": "dotenv -e .env.local -- prisma migrate dev",
+    "migrate:deploy": "dotenv -e .env.local -- prisma migrate deploy"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "axios": "^1.7.0",
+    "bcryptjs": "^2.4.3",
+    "lucide-react": "^0.400.0",
+    "next": "14.2.15",
+    "next-auth": "^4.24.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^4.5.5",
+    "cloudinary": "^2.5.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "prisma": "^5.22.0",
+    "tailwindcss": "^3.4.0",
+    "postcss": "^8",
+    "autoprefixer": "^10",
+    "tsx": "^4.19.0",
+    "typescript": "^5",
+    "@types/react-dom": "^18",
+    "dotenv-cli": "^7.4.2"
+  }
+}
