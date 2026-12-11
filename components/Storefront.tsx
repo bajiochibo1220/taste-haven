@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, BadgeCheck, Check, ChefHat, Minus, Plus, ShieldCheck, ShoppingBag, Truck, UtensilsCrossed, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, ChefHat, Minus, Plus, ShieldCheck, ShoppingBag, Trash2, Truck, UtensilsCrossed, X } from "lucide-react";
 import StoreHeader from "@/components/StoreHeader";
 
 export type StoreProduct = {
@@ -82,6 +82,16 @@ export default function Storefront({ products, mpesaMode }: { products: StorePro
     if (checkoutState !== "idle" && checkoutState !== "paid") setCheckoutState("idle");
   }
 
+  function removeFromCart(productId: string) {
+    setCart((current) => {
+      const next = { ...current };
+      delete next[productId];
+      return next;
+    });
+    setCheckoutError("");
+    if (checkoutState !== "idle" && checkoutState !== "paid") setCheckoutState("idle");
+  }
+
   async function submitCheckout(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setCheckoutError("");
@@ -156,7 +166,7 @@ export default function Storefront({ products, mpesaMode }: { products: StorePro
 
       {cartOpen && <><button className="cart-backdrop" onClick={closeCart} aria-label="Close basket" /><aside className="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
         <div className="cart-heading"><h2 id="cart-title">Your basket <span>({itemCount})</span></h2><button className="icon-button" onClick={closeCart} aria-label="Close basket"><X size={19} /></button></div>
-        <div className="cart-body">{cartItems.length === 0 ? <div className="cart-empty"><div><ShoppingBag size={28} /><p>Your basket is waiting for something delicious.</p><button className="button-outline" onClick={closeCart}>Browse the menu</button></div></div> : cartItems.map((product) => <div className="cart-line" key={product.id}><div className="cart-thumb"><Image src={product.imageUrl} alt="" fill sizes="68px" /></div><div><h3>{product.name}</h3><p>{kes(product.price)}</p><div className="quantity-control"><button className="quantity-button" onClick={() => changeQuantity(product.id, -1)} aria-label={`Remove one ${product.name}`}><Minus size={13} /></button><span>{cart[product.id]}</span><button className="quantity-button" onClick={() => changeQuantity(product.id, 1)} aria-label={`Add one ${product.name}`}><Plus size={13} /></button></div></div><strong>{kes(product.price * cart[product.id])}</strong></div>)}</div>
+        <div className="cart-body">{cartItems.length === 0 ? <div className="cart-empty"><div><ShoppingBag size={28} /><p>Your basket is waiting for something delicious.</p><button className="button-outline" onClick={closeCart}>Browse the menu</button></div></div> : cartItems.map((product) => <div className="cart-line" key={product.id}><div className="cart-thumb"><Image src={product.imageUrl} alt="" fill sizes="68px" /></div><div><h3>{product.name}</h3><p>{kes(product.price)}</p><div className="quantity-control"><button className="quantity-button" onClick={() => changeQuantity(product.id, -1)} aria-label={`Remove one ${product.name}`}><Minus size={13} /></button><span>{cart[product.id]}</span><button className="quantity-button" onClick={() => changeQuantity(product.id, 1)} aria-label={`Add one ${product.name}`}><Plus size={13} /></button></div></div><strong>{kes(product.price * cart[product.id])}</strong><button className="remove-cart-item" onClick={() => removeFromCart(product.id)} aria-label={`Delete ${product.name} from cart`} title="Delete item"><Trash2 size={16} /></button></div>)}</div>
         <div className="cart-footer"><p className="cart-total"><span>Total</span><strong>{kes(cartTotal)}</strong></p>
           {checkoutState === "awaiting" && <p className="checkout-message">Check your phone and enter your M-Pesa PIN to complete payment.</p>}
           {checkoutState === "paid" && <p className="checkout-message is-success"><Check size={15} /> Payment confirmed. Thank you for your order!</p>}

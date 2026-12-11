@@ -4,12 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { ArrowUpRight, ClipboardList, LayoutDashboard, LogOut, Mail, Package } from "lucide-react";
+import { ArrowUpRight, ClipboardList, Eye, LayoutDashboard, LogOut, Mail, Package } from "lucide-react";
 
 const links = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/orders", label: "Orders", icon: ClipboardList },
   { href: "/admin/products", label: "Products", icon: Package },
+  { href: "/admin/preview", label: "Preview", icon: Eye },
   { href: "/admin/inquiries", label: "Messages", icon: Mail },
 ];
 
