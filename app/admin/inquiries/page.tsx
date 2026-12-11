@@ -15,25 +15,11 @@ export default function Inquiries() {
     load();
   };
   return (
-    <div className="mx-auto max-w-2xl space-y-3 p-4">
-      <h1 className="font-serif text-2xl">Customer messages</h1>
-      {items.length === 0 && <p className="text-stone-500">No messages yet.</p>}
-      {items.map((i) => (
-        <div key={i.id} className={`rounded-xl border p-4 ${i.status === "NEW" ? "border-orange-500" : "opacity-60"}`}>
-          <div className="flex justify-between text-sm">
-            <b>+{i.phoneNumber}</b><span>{new Date(i.createdAt).toLocaleString()}</span>
-          </div>
-          <p className="my-2 whitespace-pre-wrap">{i.message}</p>
-          <div className="flex items-center gap-2">
-            <a href={href(i)} className="rounded-lg bg-orange-500 px-3 py-1.5 text-white">
-              Reply via {i.contactMethod === "CALL" ? "call" : i.contactMethod.toLowerCase()}
-            </a>
-            <button className="text-sm underline" onClick={() => mark(i.id, i.status === "NEW" ? "HANDLED" : "NEW")}>
-              {i.status === "NEW" ? "Mark handled" : "Reopen"}
-            </button>
-          </div>
-        </div>
-      ))}
+    <div className="admin-page">
+      <header className="admin-page-heading"><div><p className="admin-eyebrow">Customer care</p><h1>Messages</h1><p>Enquiries from customers about orders, menus and catering.</p></div><span className="admin-status status-pending">{items.filter((item) => item.status === "NEW").length} new</span></header>
+      <section className="admin-table-section">
+        {items.length === 0 ? <div className="admin-empty"><span className="admin-empty-icon">✉</span><strong>Your inbox is clear</strong><span>New catering and customer messages will appear here.</span></div> : <div className="inquiry-list">{items.map((i) => <article key={i.id} className={`inquiry-item ${i.status === "NEW" ? "is-new" : ""}`}><div className="inquiry-meta"><strong>+{i.phoneNumber}</strong><span>{new Date(i.createdAt).toLocaleString()}</span><span className={`admin-status ${i.status === "NEW" ? "status-pending" : ""}`}>{i.status}</span></div><p>{i.message}</p><div className="inquiry-actions"><a href={href(i)}>Reply via {i.contactMethod === "CALL" ? "call" : i.contactMethod.toLowerCase()}</a><button onClick={() => mark(i.id, i.status === "NEW" ? "HANDLED" : "NEW")}>{i.status === "NEW" ? "Mark handled" : "Reopen"}</button></div></article>)}</div>}
+      </section>
     </div>
   );
 }

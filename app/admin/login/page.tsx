@@ -12,7 +12,7 @@ export default function Login() {
   async function submit() {
     setBusy(true); setError("");
     const res = await signIn("credentials", { email, password, redirect: false });
-    if (res?.ok) window.location.href = "/admin/inquiries";
+    if (res?.ok) window.location.href = "/admin";
     else { setError("Wrong email or password."); setBusy(false); }
   }
 
